@@ -18,6 +18,7 @@ import {
   Bed,
 } from "lucide-react";
 import { packageService } from "@/services/packageService";
+import { destinationService } from "@/services/destinationService";
 import { PackageItineraryAccordion } from "@/components/safaris/PackageItineraryAccordion";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
 import { Button } from "@/components/ui/Button";
@@ -57,11 +58,24 @@ export async function generateStaticParams() {
 
 export default async function PackageDetailPage({ params }: PackagePageProps) {
   const { slug } = await params;
-  const pkg = await packageService.getPackageBySlug(slug);
+  const [pkg, allDestinations] = await Promise.all([
+    packageService.getPackageBySlug(slug),
+    destinationService.getAllDestinations(),
+  ]);
 
   if (!pkg) {
     notFound();
   }
+
+  // Match destination objects for internal linking
+  const linkedDestinations = pkg.destinations.map((destName) => {
+    const match = allDestinations.find(
+      (d) =>
+        d.name.toLowerCase().includes(destName.toLowerCase()) ||
+        destName.toLowerCase().includes(d.name.toLowerCase().split(" ")[0])
+    );
+    return { name: destName, slug: match?.slug };
+  });
 
   // Tour Schema (JSON-LD)
   const tourJsonLd = {
@@ -172,6 +186,44 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
                 </span>
                 <p className="leading-relaxed">{pkg.curatorNote}</p>
               </div>
+
+              {/* Route Map / Expedition Corridor */}
+              <div className="p-6 rounded-lg bg-safari-card border border-safari-border space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-mono uppercase tracking-widest text-gold-400 flex items-center gap-2">
+                    <MapPin className="w-4 h-4" /> Expedition Route Map
+                  </span>
+                  <span className="text-[11px] font-mono text-safari-sand/60">
+                    {pkg.startLocation} → {pkg.endLocation}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1.5 rounded bg-safari-night border border-safari-border text-xs font-mono text-safari-sand/80">
+                    Start: {pkg.startLocation}
+                  </span>
+                  {linkedDestinations.map((stop, idx) => (
+                    <React.Fragment key={idx}>
+                      <ArrowRight className="w-3.5 h-3.5 text-gold-400/70 shrink-0" />
+                      {stop.slug ? (
+                        <Link
+                          href={`/destinations/${stop.slug}`}
+                          className="px-3 py-1.5 rounded bg-gold-400/15 border border-gold-400/40 text-xs font-mono text-gold-300 hover:bg-gold-400/25 transition-colors"
+                        >
+                          {stop.name}
+                        </Link>
+                      ) : (
+                        <span className="px-3 py-1.5 rounded bg-safari-night border border-safari-border text-xs font-mono text-white">
+                          {stop.name}
+                        </span>
+                      )}
+                    </React.Fragment>
+                  ))}
+                  <ArrowRight className="w-3.5 h-3.5 text-gold-400/70 shrink-0" />
+                  <span className="px-3 py-1.5 rounded bg-safari-night border border-safari-border text-xs font-mono text-safari-sand/80">
+                    End: {pkg.endLocation}
+                  </span>
+                </div>
+              </div>
             </section>
 
             {/* 2. Photo Gallery Highlights */}
@@ -260,6 +312,32 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
               <p className="text-sm font-light text-safari-sand/80 leading-relaxed">
                 {pkg.accommodationNotes}
               </p>
+            </section>
+
+            {/* 5b. Customization Options */}
+            <section className="space-y-4 pt-6 border-t border-safari-border">
+              <h3 className="font-serif text-2xl text-white font-normal flex items-center gap-2">
+                <Compass className="w-5 h-5 text-gold-400" />
+                Tailoring &amp; Customization Options
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-light text-safari-sand/80">
+                <div className="p-4 rounded bg-safari-card border border-safari-border">
+                  <strong className="text-white font-medium block mb-1">Coastal Extensions</strong>
+                  Add private beachfront villa nights in Diani Beach, Watamu, or Lamu before or after your safari.
+                </div>
+                <div className="p-4 rounded bg-safari-card border border-safari-border">
+                  <strong className="text-white font-medium block mb-1">Private Wing Charters</strong>
+                  Upgrade any overland sector to a scheduled or private light-aircraft bush flight.
+                </div>
+                <div className="p-4 rounded bg-safari-card border border-safari-border">
+                  <strong className="text-white font-medium block mb-1">Photographic Rigging</strong>
+                  Request beanbag mounts, inverter charging banks, and golden-hour departure schedules.
+                </div>
+                <div className="p-4 rounded bg-safari-card border border-safari-border">
+                  <strong className="text-white font-medium block mb-1">Multi-Generational Pace</strong>
+                  Adapt daily drive lengths and reserve family tented suites with private dining.
+                </div>
+              </div>
             </section>
 
             {/* 6. Frequently Asked Questions */}

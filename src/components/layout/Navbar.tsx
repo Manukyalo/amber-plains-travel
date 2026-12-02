@@ -79,8 +79,10 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { label: "Safaris & Packages", href: "/safaris", description: "Bespoke guided expeditions across East Africa" },
+    { label: "Journey Finder", href: "/safaris/journey-finder", badge: "Interactive", description: "4-step matching to find your ideal expedition" },
     { label: "Destinations", href: "/destinations", description: "Tsavo, Amboseli, Maasai Mara & Swahili Coast" },
     { label: "Experiences", href: "/experiences", description: "Bush to beach, private cruisers & balloon flights" },
+    { label: "Seasonal Calendar", href: "/seasonal", description: "Migration timings, climate & optimal windows" },
     { label: "Gallery", href: "/gallery", description: "Visual archives from the untamed wild" },
     { label: "Travel Journal", href: "/journal", description: "Field notes, migration timings & naturalist essays" },
     { label: "About", href: "/about", description: "Our Mombasa heritage, fellowship & guiding ethos" },

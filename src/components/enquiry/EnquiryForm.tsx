@@ -7,11 +7,15 @@ import { Button } from "@/components/ui/Button";
 
 interface EnquiryFormProps {
   initialPackageTitle?: string;
+  initialDeparture?: string;
+  initialNotes?: string;
   className?: string;
 }
 
 export const EnquiryForm: React.FC<EnquiryFormProps> = ({
   initialPackageTitle,
+  initialDeparture,
+  initialNotes,
   className = "",
 }) => {
   const [formData, setFormData] = useState<Partial<EnquiryFormData>>({
@@ -26,7 +30,12 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
     packageOrDestination: initialPackageTitle || "Bespoke East African Safari",
     travelStyle: "bush_to_beach",
     budgetRangePerPersonUsd: "6000_to_10000",
-    specialRequests: "",
+    specialRequests: [
+      initialDeparture ? `Preferred Departure: ${initialDeparture}` : "",
+      initialNotes || "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
     honeypot: "",
   });
 
@@ -199,9 +208,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               value={formData.fullName || ""}
               onChange={handleChange}
               placeholder="e.g. Eleanor Vance"
-              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${
-                fieldErrors.fullName ? "border-rose-500" : "border-safari-border focus:border-gold-400"
-              }`}
+              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${fieldErrors.fullName ? "border-rose-500" : "border-safari-border focus:border-gold-400"
+                }`}
             />
             {fieldErrors.fullName && (
               <span className="text-[11px] text-rose-400 mt-1 block">
@@ -221,9 +229,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               value={formData.email || ""}
               onChange={handleChange}
               placeholder="vance@example.com"
-              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${
-                fieldErrors.email ? "border-rose-500" : "border-safari-border focus:border-gold-400"
-              }`}
+              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${fieldErrors.email ? "border-rose-500" : "border-safari-border focus:border-gold-400"
+                }`}
             />
             {fieldErrors.email && (
               <span className="text-[11px] text-rose-400 mt-1 block">{fieldErrors.email[0]}</span>
@@ -241,9 +248,8 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               value={formData.phone || ""}
               onChange={handleChange}
               placeholder="+1 (555) 000-0000"
-              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${
-                fieldErrors.phone ? "border-rose-500" : "border-safari-border focus:border-gold-400"
-              }`}
+              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${fieldErrors.phone ? "border-rose-500" : "border-safari-border focus:border-gold-400"
+                }`}
             />
             {fieldErrors.phone && (
               <span className="text-[11px] text-rose-400 mt-1 block">{fieldErrors.phone[0]}</span>
@@ -274,11 +280,10 @@ export const EnquiryForm: React.FC<EnquiryFormProps> = ({
               value={formData.preferredDates || ""}
               onChange={handleChange}
               placeholder="e.g. Mid-September 2026 or Sep 12-22"
-              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${
-                fieldErrors.preferredDates
+              className={`w-full bg-safari-night border rounded px-3 py-2.5 text-xs text-white focus:outline-none transition-colors ${fieldErrors.preferredDates
                   ? "border-rose-500"
                   : "border-safari-border focus:border-gold-400"
-              }`}
+                }`}
             />
             {fieldErrors.preferredDates && (
               <span className="text-[11px] text-rose-400 mt-1 block">

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { MapPin, Sun, Calendar, Sparkles, ArrowRight, ShieldCheck } from "lucide-react";
 import { destinationService } from "@/services/destinationService";
 import { packageService } from "@/services/packageService";
+import { experienceService } from "@/services/experienceService";
 import { PackageCard } from "@/components/safaris/PackageCard";
 import { Button } from "@/components/ui/Button";
 
@@ -42,9 +43,10 @@ export async function generateStaticParams() {
 
 export default async function DestinationDetailPage({ params }: DestinationPageProps) {
   const { slug } = await params;
-  const [dest, allPackages] = await Promise.all([
+  const [dest, allPackages, allExperiences] = await Promise.all([
     destinationService.getDestinationBySlug(slug),
     packageService.getAllPackages(),
+    experienceService.getAllExperiences(),
   ]);
 
   if (!dest) {
@@ -56,6 +58,12 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
     pkg.destinations.some((d) =>
       dest.name.toLowerCase().includes(d.toLowerCase()) || d.toLowerCase().includes(dest.name.toLowerCase().split(" ")[0])
     )
+  );
+
+  // Find experiences included in those related packages
+  const relatedSlugs = new Set(relatedPackages.map((p) => p.slug));
+  const relatedExperiences = allExperiences.filter((exp) =>
+    exp.includedInPackages.some((s) => relatedSlugs.has(s))
   );
 
   return (
@@ -146,11 +154,78 @@ export default async function DestinationDetailPage({ params }: DestinationPageP
               We design private custom overland or fly-in charters connecting {dest.name} with your
               coastal beach lodge in Mombasa, Diani, or Watamu.
             </p>
-            <Button href="/contact" variant="primary" size="md" className="w-full">
+            <Button
+              href={`/contact?package=${encodeURIComponent(dest.name)}`}
+              variant="primary"
+              size="md"
+              className="w-full"
+            >
               Enquire About {dest.name}
             </Button>
           </div>
         </div>
+
+        {/* Wildlife & Landscape Gallery */}
+        {dest.galleryImages && dest.galleryImages.length > 0 && (
+          <section className="space-y-6 pt-8 border-t border-safari-border">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-widest text-gold-400">
+                Visual Field Notes
+              </span>
+              <h3 className="font-serif text-3xl text-white font-normal mt-1">
+                {dest.name} in Focus
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {dest.galleryImages.map((img, i) => (
+                <div
+                  key={i}
+                  className="relative h-56 rounded overflow-hidden bg-safari-card border border-safari-border"
+                >
+                  <Image
+                    src={img}
+                    alt={`${dest.name} wildlife and landscape ${i + 1}`}
+                    fill
+                    loading="lazy"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Related Experiences */}
+        {relatedExperiences.length > 0 && (
+          <section className="space-y-6 pt-8 border-t border-safari-border">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-widest text-gold-400">
+                Ways to Explore
+              </span>
+              <h3 className="font-serif text-3xl text-white font-normal mt-1">
+                Related Safari Experiences
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {relatedExperiences.map((exp) => (
+                <Link
+                  key={exp.id}
+                  href={`/experiences/${exp.slug}`}
+                  className="p-5 rounded-lg bg-safari-card border border-safari-border hover:border-gold-400/50 transition-colors space-y-2"
+                >
+                  <h4 className="font-serif text-xl text-white">{exp.title}</h4>
+                  <p className="text-xs text-safari-sand/75 font-light line-clamp-2">
+                    {exp.tagline}
+                  </p>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-mono uppercase text-gold-400 pt-1">
+                    Explore Style <ArrowRight className="w-3 h-3" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Featured Safaris in this Region */}
         {relatedPackages.length > 0 && (

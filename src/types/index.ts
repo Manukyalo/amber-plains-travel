@@ -54,6 +54,8 @@ export interface SafariPackage {
   pricing: PackagePricing;
   faqs: PackageFaq[];
   isFeatured: boolean;
+  status?: "draft" | "published" | "unpublished" | "archived";
+  isSeasonal?: boolean;
   metaTitle: string;
   metaDescription: string;
 }
@@ -77,6 +79,8 @@ export interface Destination {
   travelStyle: string;
   distanceFromMombasa: string; // Useful for Mombasa-based operator
   isFeatured: boolean;
+  status?: "draft" | "published" | "unpublished" | "archived";
+  isSeasonal?: boolean;
   metaTitle: string;
   metaDescription: string;
 }
